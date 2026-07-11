@@ -19,7 +19,7 @@ void MyAudioCallback(void *userdata, uint8_t *stream, int len)
 			output_buffer[n] = 0.0f;
 			continue;
 		}
-	
+
 		int index_left = (int)state->playback_index;
 		int index_right = (index_left + 1) % WAVE_SAMPLE_COUNT;
 		float fraction = state->playback_index - (float)index_left;
@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
 		SDL_WINDOWPOS_UNDEFINED,
 		WINDOW_WIDTH,
 		WINDOW_HEIGHT,
-		SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE		
+		SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
 	);
 
 	if (!window) {
@@ -94,11 +94,11 @@ int main(int argc, char *argv[])
 		SDL_PIXELFORMAT_ARGB8888,
 		SDL_TEXTUREACCESS_STREAMING,
 		buffer.width,
-		buffer.height		
+		buffer.height
 	);
 
 	AppInput app_input = {0};
-	
+
 	AppState app_state = {0};
 	app_state.frequency = 220.0f;
 	app_state.is_playing = false;
@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
 		app_input.mouse.left_button.transitioned_this_frame = false;
 		app_input.mouse.right_button.transitioned_this_frame = false;
 		app_input.s_key.transitioned_this_frame = false;
-		
+
 		while (SDL_PollEvent(&event) != 0) {
 			switch (event.type) {
 				case SDL_QUIT: {
@@ -139,11 +139,11 @@ int main(int argc, char *argv[])
 
 				case SDL_MOUSEMOTION: {
 					app_input.mouse.x = event.motion.x;
-		  			app_input.mouse.y = event.motion.y;			
+					app_input.mouse.y = event.motion.y;
 				} break;
 
 				case SDL_MOUSEBUTTONDOWN: {
-					
+
 					if (event.button.button == SDL_BUTTON_LEFT) {
 						RecordMouseTransition(&app_input.mouse.left_button, true);
 					}
@@ -153,7 +153,7 @@ int main(int argc, char *argv[])
 				} break;
 
 				case SDL_MOUSEBUTTONUP: {
-								
+
 					if (event.button.button == SDL_BUTTON_LEFT) {
 						RecordMouseTransition(&app_input.mouse.left_button, false);
 					}
@@ -193,7 +193,7 @@ int main(int argc, char *argv[])
 		AppUpdateAndRender(&buffer, &app_input, &app_state);
 
 		SDL_UpdateTexture(screen_texture, NULL, buffer.memory, buffer.pitch);
-		
+
 		SDL_RenderClear(renderer);
 		SDL_RenderCopy(renderer, screen_texture, NULL, NULL);
 		SDL_RenderPresent(renderer);
@@ -208,5 +208,5 @@ int main(int argc, char *argv[])
 	SDL_DestroyWindow(window);
 	SDL_Quit();
 
-	return 0;	
+	return 0;
 }

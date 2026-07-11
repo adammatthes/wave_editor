@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <stdio.h>
+#include <time.h>
 
 // binary representation of needed letters
 static const int Font_S[5] = { 0b11111, 0b10000, 0b11111, 0b00001, 0b11111 };
@@ -31,7 +32,7 @@ static void DrawPixel(OffscreenBuffer *buffer, int x, int y, uint32_t color)
 {
 	if (x >= 0 && x < buffer->width && y >= 0 && y < buffer->height) {
 		buffer->memory[y * buffer->width + x] = color;
-	}	
+	}
 }
 
 static void DrawChar(OffscreenBuffer *buffer, int start_x, int start_y, const int bitmap[5], uint32_t color, int scale)
@@ -127,7 +128,14 @@ static void ApplySquareToSelection(AppState *state, float intensity)
 
 static void ExportWaveformToDisk(AppState *state)
 {
-	const char *filename = "synth_output.wav";
+	time_t timestamp = time(NULL);
+	struct tm utc_time;
+	gmtime_r(&timestamp, &utc_time);
+	char time_buffer[32];
+	strftime(time_buffer, sizeof(time_buffer), "%Y_%m_%dT%H_%M_%SZ.wav", &utc_time);
+
+	char filename[128];
+	snprintf(filename, sizeof(filename), "synth_output_%s", time_buffer);
 	FILE *file = fopen(filename, "wb");
 	if (!file) {
 		perror("fopen");
@@ -191,7 +199,7 @@ static void ExportWaveformToDisk(AppState *state)
 	}
 
 	fclose(file);
-	printf("Successfully exported wave file directly to disk: '%s'\n", filename);
+	printf("Successfully exported wave file to disk: '%s'\n", filename);
 }
 
 void DrawLine(OffscreenBuffer *buffer, int x0, int y0, int x1, int y1, uint32_t color)
@@ -199,11 +207,11 @@ void DrawLine(OffscreenBuffer *buffer, int x0, int y0, int x1, int y1, uint32_t 
 	// distances
 	int dx = IntAbs(x1 - x0);
 	int dy = IntAbs(y1 - y0);
-	
+
 	// step directions; 1 = step right; -1 = step left
 	int sx = (x0 < x1) ? 1 : -1;
 	int sy = (y0 < y1) ? 1 : -1;
-	
+
 	// error accumulator
 	int err = dx - dy;
 
@@ -229,7 +237,7 @@ void DrawLine(OffscreenBuffer *buffer, int x0, int y0, int x1, int y1, uint32_t 
 
 void ClearScreen(OffscreenBuffer *buffer, uint32_t color) {
 	int total_pixels = buffer->width * buffer->height;
-	
+
 	for (int n = 0; n < total_pixels; ++n) {
 		buffer->memory[n] = color;
 	}
@@ -266,7 +274,7 @@ static bool IsMouseOver(MouseInput *mouse, int min_x, int min_y, int max_x, int 
 		mouse->y >= min_y && mouse->y < max_y);
 }
 
-static void InitializeDefaultWave(AppState *state) 
+static void InitializeDefaultWave(AppState *state)
 {
 	for (int n = 0; n < WAVE_SAMPLE_COUNT; ++n) {
 		float t = (float)n / (float)WAVE_SAMPLE_COUNT;
@@ -281,7 +289,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 		InitializeDefaultWave(state);
 		variables_initialized = true;
 	}
-	
+
 	int workspace_min_x = 50;
 	int workspace_max_x = 750;
 	int workspace_center_y = 250;
@@ -292,7 +300,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	if (IsMouseOver(&input->mouse, workspace_min_x, bottom, workspace_max_x, top)) {
 		if (input->mouse.left_button.is_down) {
 			int center_sample_idx = input->mouse.x - workspace_min_x;
-			
+
 			float target_amplitude = (float)(workspace_center_y - input->mouse.y) / (float)max_amplitude_pixels;
 			if (target_amplitude > 1.0f) {
 				target_amplitude = 1.0f;
@@ -339,7 +347,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	}
 
 	if (input->mouse.left_button.transitioned_this_frame && input->mouse.left_button.is_down) {
-		if (IsMouseOver(&input->mouse, workspace_min_x, bottom, workspace_max_x, top)) {	
+		if (IsMouseOver(&input->mouse, workspace_min_x, bottom, workspace_max_x, top)) {
 			state->is_selecting = false;
 			state->selection_start_idx = -1;
 			state->selection_end_idx = -1;
@@ -348,7 +356,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 
 
 	ClearScreen(buffer, 0xFF1A1A1A); // dark grey
-	
+
 	// workspace background
 	DrawRectangle(buffer, workspace_min_x, bottom, workspace_max_x, top, 0xFF2A2A2A);
 
@@ -375,14 +383,14 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	if (state->selection_start_idx != -1 && state->selection_end_idx != -1) {
 		int start = state->selection_start_idx;
 		int end = state->selection_end_idx;
-		
+
 		int sel_left = (start < end) ? start : end;
 	        int sel_right = (start > end) ? start : end;
 
 		int highlight_x0 = workspace_min_x + sel_left;
 		int highlight_x1 = workspace_min_x + sel_right;
 
-		DrawRectangle(buffer, highlight_x0, bottom, highlight_x1, top, 0xFF223355);	
+		DrawRectangle(buffer, highlight_x0, bottom, highlight_x1, top, 0xFF223355);
 	}
 
 	// center reference line
@@ -441,7 +449,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	int play_x1 = 750;
 
 	uint32_t btn1_color = 0xFF444444;
-	
+
 	if (IsMouseOver(&input->mouse, b1_x0, btn_y_min, b1_x1, btn_y_max)) {
 		btn1_color = input->mouse.left_button.is_down ? 0xFF888888 : 0xFF666666;
 		if (input->mouse.left_button.transitioned_this_frame && input->mouse.left_button.is_down) {
@@ -516,7 +524,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	DrawRectangle(buffer, b4_x0, btn_y_min, b4_x1, btn_y_max, btn4_color);
 	DrawRectangle(buffer, b5_x0, btn_y_min, b5_x1, btn_y_max, btn5_color);
 	DrawRectangle(buffer, b6_x0, btn_y_min, b6_x1, btn_y_max, btn6_color);
-	
+
 	DrawRectangle(buffer, play_x0, btn_y_min, play_x1, btn_y_max, play_btn_color);
 
 	uint32_t text_color = 0xFFFFFFFF;
