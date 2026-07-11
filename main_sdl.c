@@ -86,6 +86,9 @@ int main(int argc, char *argv[])
 
 	if (!buffer.memory) {
 		fprintf(stderr, "Failed to allocate offscreen backbuffer.\n");
+		SDL_DestroyRenderer(renderer);
+		SDL_DestroyWindow(window);
+		SDL_Quit();
 		return 1;
 	}
 

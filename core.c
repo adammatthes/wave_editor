@@ -4,24 +4,26 @@
 #include <stdio.h>
 #include <time.h>
 
+#define FONT_SIZE 5
+
 // binary representation of needed letters
-static const int Font_S[5] = { 0b11111, 0b10000, 0b11111, 0b00001, 0b11111 };
-static const int Font_I[5] = { 0b01110, 0b00100, 0b00100, 0b00100, 0b01110 };
-static const int Font_N[5] = { 0b10001, 0b11001, 0b10101, 0b10011, 0b10001 };
-static const int Font_E[5] = { 0b11111, 0b10000, 0b11111, 0b10000, 0b11111 };
-static const int Font_Q[5] = { 0b01110, 0b10001, 0b10001, 0b10110, 0b01101 };
-static const int Font_R[5] = { 0b11110, 0b10001, 0b11110, 0b10100, 0b10001 };
-static const int Font_A[5] = { 0b01110, 0b10001, 0b11111, 0b10001, 0b10001 };
-static const int Font_W[5] = { 0b10001, 0b10001, 0b10101, 0b10101, 0b01010 };
-static const int Font_F[5] = { 0b11111, 0b10000, 0b11110, 0b10000, 0b10000 };
-static const int Font_L[5] = { 0b10000, 0b10000, 0b10000, 0b10000, 0b11111 };
-static const int Font_T[5] = { 0b11111, 0b00100, 0b00100, 0b00100, 0b00100 };
-static const int Font_P[5] = { 0b11110, 0b10001, 0b11110, 0b10000, 0b10000 };
-static const int Font_K[5] = { 0b10001, 0b10010, 0b11100, 0b10010, 0b10001 };
-static const int Font_H[5] = { 0b10001, 0b10001, 0b11111, 0b10001, 0b10001 };
-static const int Font_D[5] = { 0b11110, 0b10001, 0b10001, 0b10001, 0b11110 };
-static const int Font_Y[5] = { 0b10001, 0b10001, 0b01110, 0b00100, 0b00100 };
-static const int Font_O[5] = { 0b01110, 0b10001, 0b10001, 0b10001, 0b01110 };
+static const int Font_S[FONT_SIZE] = { 0b11111, 0b10000, 0b11111, 0b00001, 0b11111 };
+static const int Font_I[FONT_SIZE] = { 0b01110, 0b00100, 0b00100, 0b00100, 0b01110 };
+static const int Font_N[FONT_SIZE] = { 0b10001, 0b11001, 0b10101, 0b10011, 0b10001 };
+static const int Font_E[FONT_SIZE] = { 0b11111, 0b10000, 0b11111, 0b10000, 0b11111 };
+static const int Font_Q[FONT_SIZE] = { 0b01110, 0b10001, 0b10001, 0b10110, 0b01101 };
+static const int Font_R[FONT_SIZE] = { 0b11110, 0b10001, 0b11110, 0b10100, 0b10001 };
+static const int Font_A[FONT_SIZE] = { 0b01110, 0b10001, 0b11111, 0b10001, 0b10001 };
+static const int Font_W[FONT_SIZE] = { 0b10001, 0b10001, 0b10101, 0b10101, 0b01010 };
+static const int Font_F[FONT_SIZE] = { 0b11111, 0b10000, 0b11110, 0b10000, 0b10000 };
+static const int Font_L[FONT_SIZE] = { 0b10000, 0b10000, 0b10000, 0b10000, 0b11111 };
+static const int Font_T[FONT_SIZE] = { 0b11111, 0b00100, 0b00100, 0b00100, 0b00100 };
+static const int Font_P[FONT_SIZE] = { 0b11110, 0b10001, 0b11110, 0b10000, 0b10000 };
+static const int Font_K[FONT_SIZE] = { 0b10001, 0b10010, 0b11100, 0b10010, 0b10001 };
+static const int Font_H[FONT_SIZE] = { 0b10001, 0b10001, 0b11111, 0b10001, 0b10001 };
+static const int Font_D[FONT_SIZE] = { 0b11110, 0b10001, 0b10001, 0b10001, 0b11110 };
+static const int Font_Y[FONT_SIZE] = { 0b10001, 0b10001, 0b01110, 0b00100, 0b00100 };
+static const int Font_O[FONT_SIZE] = { 0b01110, 0b10001, 0b10001, 0b10001, 0b01110 };
 
 
 static int IntAbs(int value) {
@@ -37,10 +39,10 @@ static void DrawPixel(OffscreenBuffer *buffer, int x, int y, uint32_t color)
 
 static void DrawChar(OffscreenBuffer *buffer, int start_x, int start_y, const int bitmap[5], uint32_t color, int scale)
 {
-	for (int row = 0; row < 5; ++row) {
+	for (int row = 0; row < FONT_SIZE; ++row) {
 		int row_data = bitmap[row];
-		for (int col = 0; col < 5; ++col) {
-			int bit_shift = 4 - col;
+		for (int col = 0; col < FONT_SIZE; ++col) {
+			int bit_shift = FONT_SIZE - 1 - col;
 			if ((row_data >> bit_shift) & 1) {
 				for (int sy = 0; sy < scale; ++sy) {
 					for (int sx = 0; sx < scale; ++sx) {
@@ -294,10 +296,10 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	int workspace_max_x = 750;
 	int workspace_center_y = 250;
 	int max_amplitude_pixels = 100;
-	int bottom = workspace_center_y - max_amplitude_pixels;
-	int top = workspace_center_y + max_amplitude_pixels;
+	int top = workspace_center_y - max_amplitude_pixels;
+	int bottom = workspace_center_y + max_amplitude_pixels;
 
-	if (IsMouseOver(&input->mouse, workspace_min_x, bottom, workspace_max_x, top)) {
+	if (IsMouseOver(&input->mouse, workspace_min_x, top, workspace_max_x, bottom)) {
 		if (input->mouse.left_button.is_down) {
 			int center_sample_idx = input->mouse.x - workspace_min_x;
 
@@ -347,7 +349,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	}
 
 	if (input->mouse.left_button.transitioned_this_frame && input->mouse.left_button.is_down) {
-		if (IsMouseOver(&input->mouse, workspace_min_x, bottom, workspace_max_x, top)) {
+		if (IsMouseOver(&input->mouse, workspace_min_x, top, workspace_max_x, bottom)) {
 			state->is_selecting = false;
 			state->selection_start_idx = -1;
 			state->selection_end_idx = -1;
@@ -358,7 +360,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 	ClearScreen(buffer, 0xFF1A1A1A); // dark grey
 
 	// workspace background
-	DrawRectangle(buffer, workspace_min_x, bottom, workspace_max_x, top, 0xFF2A2A2A);
+	DrawRectangle(buffer, workspace_min_x, top, workspace_max_x, bottom, 0xFF2A2A2A);
 
 	int grid_y_center = workspace_center_y;
 	int grid_y_top_qtr = workspace_center_y - (max_amplitude_pixels / 2);
@@ -390,7 +392,7 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 		int highlight_x0 = workspace_min_x + sel_left;
 		int highlight_x1 = workspace_min_x + sel_right;
 
-		DrawRectangle(buffer, highlight_x0, bottom, highlight_x1, top, 0xFF223355);
+		DrawRectangle(buffer, highlight_x0, top, highlight_x1, bottom, 0xFF223355);
 	}
 
 	// center reference line
@@ -414,8 +416,8 @@ void AppUpdateAndRender(OffscreenBuffer *buffer, AppInput *input, AppState *stat
 		int cursor_offset_x = (int)state->playback_index;
 		int cursor_x = workspace_min_x + cursor_offset_x;
 
-		int cursor_y_top = bottom;
-		int cursor_y_bottom = top;
+		int cursor_y_top = top;
+		int cursor_y_bottom = bottom;
 
 		for (int y = cursor_y_top; y < cursor_y_bottom; ++y) {
 			DrawPixel(buffer, cursor_x, y, 0xFFFFD700);
