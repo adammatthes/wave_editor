@@ -193,7 +193,9 @@ int main(int argc, char *argv[])
 			}
 		}
 
+		SDL_LockAudioDevice(audio_device);
 		AppUpdateAndRender(&buffer, &app_input, &app_state);
+		SDL_UnlockAudioDevice(audio_device);
 
 		SDL_UpdateTexture(screen_texture, NULL, buffer.memory, buffer.pitch);
 
